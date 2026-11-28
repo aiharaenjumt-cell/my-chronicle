@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>异界编年史 // GRAND CHRONICLE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --font-roman: "Cinzel", "Times New Roman", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+
+      --ivory-glass: rgba(251, 248, 240, 0.84);
+      --ivory-hover: rgba(254, 252, 247, 0.94);
+      --ink-royal: #211b14;
+      --ink-sub: #5c5042;
+      --gold-baroque: #a67a32;
+      --gold-light: #d9b56c;
+      --gold-border: rgba(166, 122, 50, 0.36);
+      --ease-majestic: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ink-royal);
+      background-color: #16120f;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: color 0.6s ease;
+    }
+
+    @media (pointer: fine) {
+      body, a, button, input, textarea, select { cursor: none !important; }
+    }
+
+    /* ==================== 巴洛克菱形准星指针 ==================== */
+    #cursor-core {
+      position: fixed;
+      top: 0; left: 0;
+      width: 7px; height: 7px;
+      background: var(--gold-baroque);
+      transform: translate(-50%, -50%) rotate(45deg);
+      pointer-events: none;
+      z-index: 100000;
+      box-shadow: 0 0 8px rgba(166, 122, 50, 0.75);
+      display: none;
+    }
+    #cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 34px; height: 34px;
+      border: 1px solid rgba(166, 122, 50, 0.55);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 99999;
+      transition: width 0.25s var(--ease-majestic), height 0.25s var(--ease-majestic), border-radius 0.25s, border-color 0.25s;
+      display: none;
+    }
+    body.mode-war #cursor-core, body.mode-tavern #cursor-core { background: #f2cf83; }
+    body.mode-war #cursor-ring, body.mode-tavern #cursor-ring { border-color: rgba(242, 207, 131, 0.65); }
+    body.cursor-hover #cursor-ring {
+      width: 44px; height: 44px;
+      border-radius: 4px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      background: rgba(166, 122, 50, 0.08);
+    }
+    @media (pointer: fine) { #cursor-core, #cursor-ring { display: block; } }
+
+    /* ==================== 电影级三阶段背景层 ==================== */
+    .cinema-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #14100e;
+    }
+
+    .bg-plate {
+      position: absolute;
+      inset: -26px;
+      background-size: cover;
+      background-position: center center;
+      will-change: transform, opacity, filter, mask-image, -webkit-mask-image;
+    }
+
+    /* 图1：白昼青草地（随 50%~90% 滚动压暗变冷，营造山雨欲来之感） */
+    #plate-meadow {
+      background-image: url('meadow.jpg');
+      filter: blur(2.8px) saturate(0.95) brightness(1.03);
+      transform: scale(1.03);
+      transition: opacity 0.8s ease;
+    }
+
+    /* 日光浅纱层 */
+    #veil-day {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg,
+        rgba(249, 246, 238, 0.52) 0%,
+        rgba(248, 244, 234, 0.34) 48%,
+        rgba(242, 236, 224, 0.42) 100%);
+    }
+
+    /* 50%~90% 不安黄昏阴翳层（暗影自四周逼近，远方谷地隐约透出诡谲焦红） */
+    #veil-dusk {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 74% 66%, rgba(180, 68, 22, 0.24) 0%, transparent 38%),
+        radial-gradient(circle at 50% 45%, rgba(28, 24, 34, 0.12) 25%, rgba(16, 12, 18, 0.68) 100%);
+      opacity: 0;
+    }
+
+    /* 图2：最后10条触发的暗夜烽火层（由远方燃烧城镇 74% 66% 烈火侵蚀扩散） */
+    #plate-ruins {
+      background-image: url('ruins.jpg');
+      filter: blur(2.4px) contrast(1.08) brightness(0.84);
+      transform: scale(1.03);
+      opacity: 0;
+      -webkit-mask-image: radial-gradient(circle at 74% 66%, #000 0%, transparent 0%);
+      mask-image: radial-gradient(circle at 74% 66%, #000 0%, transparent 0%);
+    }
+    #veil-war {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 74% 66%, rgba(165, 50, 16, 0.14), rgba(12, 9, 9, 0.54) 76%);
+      opacity: 0;
+    }
+
+    /* 图3：中世纪酒馆层（冒险者工会专属，适当柔焦） */
+    #plate-tavern {
+      background-image: url('tavern.jpg');
+      filter: blur(7px) brightness(0.54) contrast(1.06);
+      transform: scale(1.06);
+      opacity: 0;
+      transition: opacity 0.85s var(--ease-majestic);
+    }
+    #veil-tavern {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 40%, rgba(28, 17, 10, 0.24) 0%, rgba(10, 7, 5, 0.72) 100%);
+      opacity: 0;
+      transition: opacity 0.85s var(--ease-majestic);
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ==================== 开场启程幕布 & 修复后的双剑 Logo 居中动画 ==================== */
+    #start-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9800;
+      background: radial-gradient(circle at 50% 45%, #192128 0%, #090c10 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.85s var(--ease-majestic);
+    }
+
+    .gate-frame {
+      text-align: center;
+      padding: 48px 60px;
+      border: 1px solid rgba(217, 181, 108, 0.3);
+      outline: 1px solid rgba(217, 181, 108, 0.12);
+      outline-offset: 8px;
+      background: rgba(12, 16, 20, 0.58);
+    }
+
+    .gate-roman {
+      font-family: var(--font-roman);
+      font-size: 0.78rem;
+      letter-spacing: 0.42em;
+      color: #c8a258;
+      margin-bottom: 14px;
+    }
+
+    .gate-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+      letter-spacing: 0.24em;
+      color: #f7ebd2;
+      margin-bottom: 12px;
+      padding-left: 0.24em;
+    }
+
+    .gate-sub {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      color: rgba(240, 228, 204, 0.62);
+      letter-spacing: 0.16em;
+      margin-bottom: 34px;
+    }
+
+    .gate-btn {
+      background: linear-gradient(135deg, rgba(217, 181, 108, 0.22), rgba(168, 126, 56, 0.08));
+      border: 1px solid rgba(217, 181, 108, 0.65);
+      color: #f9eed4;
+      padding: 12px 40px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.28em;
+      padding-left: calc(40px + 0.28em);
+      transition: all 0.35s var(--ease-majestic);
+    }
+    .gate-btn:hover {
+      background: rgba(217, 181, 108, 0.32);
+      box-shadow: 0 0 32px rgba(217, 181, 108, 0.35);
+      transform: translateY(-2px);
+    }
+
+    #intro-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: radial-gradient(circle at center, #111c20 0%, #070b0d 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.1s var(--ease-majestic);
+    }
+    #intro-stage.active { opacity: 1; pointer-events: auto; }
+
+    /* 两道耀眼交叉剑光斩痕 */
+    .slash-beam {
+      position: fixed;
+      top: 50%; left: 50%;
+      width: 72vmax; height: 4px;
+      background: linear-gradient(90deg, transparent 5%, #ffffff 35%, #b8ffea 50%, #ffffff 65%, transparent 95%);
+      box-shadow: 0 0 28px 6px rgba(175, 250, 232, 0.85);
+      z-index: 9640;
+      pointer-events: none;
+      opacity: 0;
+    }
+    #slash-1 { transform: translate(-50%, -50%) rotate(45deg) scaleX(0); }
+    #slash-2 { transform: translate(-50%, -50%) rotate(-45deg) scaleX(0); }
+    #slash-1.fire { animation: slash1 0.52s var(--ease-majestic) forwards; }
+    #slash-2.fire { animation: slash2 0.52s var(--ease-majestic) forwards; }
+    @keyframes slash1 {
+      0% { opacity: 0; transform: translate(-50%, -50%) rotate(45deg) scaleX(0); }
+      35% { opacity: 1; transform: translate(-50%, -50%) rotate(45deg) scaleX(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) rotate(45deg) scaleX(1.18); }
+    }
+    @keyframes slash2 {
+      0% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) scaleX(0); }
+      35% { opacity: 1; transform: translate(-50%, -50%) rotate(-45deg) scaleX(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) scaleX(1.18); }
+    }
+
+    #intro-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 9700;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, #ffffff 0%, #e4fff6 28%, rgba(217, 181, 108, 0.25) 58%, transparent 80%);
+    }
+    #intro-flash.boom { animation: flashBoom 0.78s var(--ease-majestic) forwards; }
+    @keyframes flashBoom {
+      0% { opacity: 0; transform: scale(0.35); }
+      22% { opacity: 0.96; transform: scale(1.08); }
+      100% { opacity: 0; transform: scale(1.75); }
+    }
+
+    /* 修复后的双剑 logo.png 居中现身 -> 归位控制器（纯类切换，无行内 opacity 覆盖） */
+    #logo-mover {
+      position: fixed;
+      z-index: 9660;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      overflow: hidden;
+      pointer-events: none;
+      display: none;
+      background: #0a1417;
+    }
+    #logo-mover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #logo-mover.state-hidden {
+      left: 50%;
+      top: 50%;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(2.2);
+    }
+    #logo-mover.state-center {
+      left: 50%;
+      top: 50%;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(4.8);
+      border: 1px solid rgba(184, 245, 224, 0.55);
+      box-shadow: 0 0 42px rgba(155, 240, 215, 0.5), 0 0 90px rgba(217, 181, 108, 0.25);
+      transition: opacity 0.42s ease, transform 0.65s var(--ease-majestic), box-shadow 0.5s ease;
+    }
+    #logo-mover.state-docking {
+      opacity: 1;
+      border: 1.5px solid rgba(217, 181, 108, 0.85);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      transition: left 1.15s var(--ease-majestic), top 1.15s var(--ease-majestic), transform 1.15s var(--ease-majestic), box-shadow 1s ease;
+    }
+
+    /* ==================== 真·羊皮纸卷轴质感顶栏（彻底告别黄绿混色） ==================== */
+    nav.grand-nav {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      height: 84px;
+      /* 温润做旧羊皮纸渐变 + 极细 SVG 纸张纤维肌理 */
+      background-color: #f3e8d2;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #faf3e4 0%, #f2e5cb 65%, #e7d5b4 100%);
+      border-bottom: 1.5px solid rgba(156, 114, 48, 0.55);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 253, 246, 0.85),
+        inset 0 -10px 18px rgba(142, 102, 46, 0.13),
+        0 6px 26px rgba(45, 32, 14, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(20px, 4vw, 52px);
+      transition: background 0.65s ease, border-color 0.65s ease, box-shadow 0.65s ease;
+    }
+
+    nav.grand-nav::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -4px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(166, 122, 50, 0.45), transparent);
+      pointer-events: none;
+    }
+
+    /* 不安黄昏阶段：羊皮纸微微发沉做旧 */
+    body.mode-dusk nav.grand-nav {
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #dfd1b8 0%, #cbb899 100%);
+    }
+
+    /* 暗夜烽火 & 酒馆阶段：焦黑熏烟古皮纸 */
+    body.mode-war nav.grand-nav,
+    body.mode-tavern nav.grand-nav {
+      background-color: #19130f;
+      background-image: linear-gradient(180deg, rgba(32, 23, 18, 0.94) 0%, rgba(19, 14, 11, 0.96) 100%);
+      border-bottom-color: rgba(217, 181, 108, 0.36);
+      box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.35), 0 8px 32px rgba(0, 0, 0, 0.52);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      user-select: none;
+    }
+
+    #nav-logo-slot {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      padding: 2px;
+      border: 1.5px solid rgba(156, 114, 48, 0.72);
+      box-shadow: 0 0 0 3px rgba(156, 114, 48, 0.14);
+      overflow: hidden;
+      background: #0a1417;
+      transition: transform 0.35s var(--ease-majestic), box-shadow 0.35s;
+    }
+    #nav-logo-slot:hover {
+      transform: scale(1.07);
+      box-shadow: 0 0 18px rgba(217, 181, 108, 0.45);
+    }
+    #nav-logo-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .brand-titles { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-cn {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.32rem;
+      letter-spacing: 0.16em;
+      color: #241b11;
+      transition: color 0.5s;
+    }
+    .brand-en {
+      font-family: var(--font-roman);
+      font-size: 0.66rem;
+      letter-spacing: 0.26em;
+      color: #8f6524;
+    }
+    body.mode-war .brand-cn, body.mode-tavern .brand-cn { color: #f6ead0; }
+    body.mode-war .brand-en, body.mode-tavern .brand-en { color: #d9b56c; }
+
+    /* 放大一两号后的宏大导航栏字体 */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2.2vw, 30px);
+    }
+
+    .nav-tab {
+      position: relative;
+      background: transparent;
+      border: none;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.15rem; /* 较之前 0.96rem 放大两号 */
+      letter-spacing: 0.1em;
+      color: #54432e;
+      padding: 10px 6px;
+      transition: color 0.3s ease;
+    }
+    .nav-tab:hover { color: #1c1309; }
+    .nav-tab.active { color: #7e5312; }
+
+    .nav-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #9a6c22, transparent);
+    }
+    .nav-tab.active::before {
+      content: "◆";
+      position: absolute;
+      left: 50%; bottom: -5px;
+      transform: translateX(-50%);
+      font-size: 8px;
+      color: #9a6c22;
+    }
+
+    body.mode-war .nav-tab, body.mode-tavern .nav-tab { color: rgba(242, 230, 206, 0.6); }
+    body.mode-war .nav-tab:hover, body.mode-tavern .nav-tab:hover { color: #fff6e0; }
+    body.mode-war .nav-tab.active, body.mode-tavern .nav-tab.active { color: #f0d08a; }
+    body.mode-war .nav-tab.active::after, body.mode-tavern .nav-tab.active::after {
+      background: linear-gradient(90deg, transparent, #f0d08a, transparent);
+    }
+    body.mode-war .nav-tab.active::before, body.mode-tavern .nav-tab.active::before { color: #f0d08a; }
+
+    /* 极简音符开关（无丑方框，斜杠表示静音） */
+    .audio-icon-btn {
+      background: transparent;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b4d22;
+      transition: transform 0.25s var(--ease-majestic), background 0.25s, color 0.3s;
+    }
+    .audio-icon-btn:hover {
+      background: rgba(156, 114, 48, 0.14);
+      transform: scale(1.1);
+      color: #3d280b;
+    }
+    body.mode-war .audio-icon-btn, body.mode-tavern .audio-icon-btn {
+      color: #e6c67e;
+    }
+    body.mode-war .audio-icon-btn:hover, body.mode-tavern .audio-icon-btn:hover {
+      background: rgba(230, 198, 126, 0.14);
+    }
+
+    /* ==================== 主体宏大左对齐舞台 ==================== */
+    main.app-shell {
+      position: relative;
+      z-index: 20;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 58px clamp(22px, 4vw, 48px) 160px;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.85s var(--ease-majestic), transform 0.85s var(--ease-majestic);
+    }
+    main.app-shell.revealed { opacity: 1; transform: translateY(0); }
+
+    .baroque-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-bottom: 24px;
+      margin-bottom: 42px;
+      border-bottom: 1px solid var(--gold-border);
+      position: relative;
+    }
+    .baroque-header::after {
+      content: "❖";
+      position: absolute;
+      bottom: -9px;
+      left: 0;
+      font-size: 13px;
+      color: var(--gold-baroque);
+    }
+
+    .eyebrow {
+      font-family: var(--font-roman);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: var(--gold-baroque);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .eyebrow-cn { font-family: var(--font-display); letter-spacing: 0.14em; font-weight: 500; }
+    body.mode-war .eyebrow, body.mode-tavern .eyebrow { color: #e2bd72; }
+
+    .grand-h1 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(2.1rem, 3.6vw, 2.85rem);
+      letter-spacing: 0.1em;
+      color: var(--ink-royal);
+      line-height: 1.25;
+      transition: color 0.55s;
+    }
+    body.mode-war .grand-h1, body.mode-tavern .grand-h1 {
+      color: #f8eed9;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .grand-desc {
+      margin-top: 10px;
+      font-size: 0.96rem;
+      color: var(--ink-sub);
+      letter-spacing: 0.04em;
+      transition: color 0.55s;
+    }
+    body.mode-war .grand-desc, body.mode-tavern .grand-desc { color: rgba(240, 228, 206, 0.74); }
+
+    .royal-btn {
+      background: rgba(251, 247, 238, 0.8);
+      border: 1px solid rgba(166, 122, 50, 0.58);
+      outline: 1px solid rgba(166, 122, 50, 0.2);
+      outline-offset: 3px;
+      color: #7c561a;
+      padding: 9px 22px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.12em;
+      transition: all 0.3s var(--ease-majestic);
+    }
+    .royal-btn:hover {
+      background: var(--gold-baroque);
+      color: #fffaf0;
+      box-shadow: 0 8px 24px rgba(166, 122, 50, 0.28);
+      transform: translateY(-1px);
+    }
+    body.mode-war .royal-btn, body.mode-tavern .royal-btn {
+      background: rgba(34, 24, 18, 0.76);
+      border-color: rgba(217, 181, 108, 0.65);
+      color: #f4d898;
+    }
+    body.mode-war .royal-btn:hover, body.mode-tavern .royal-btn:hover {
+      background: #c89b4b;
+      color: #16100b;
+    }
+
+    /* ==================== 时间轴布局 & 典籍条目 ==================== */
+    .chronicle-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 176px;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .stream-col { display: flex; flex-direction: column; gap: 26px; }
+
+    .manuscript-entry {
+      position: relative;
+      background: var(--ivory-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--gold-border);
+      padding: 28px 34px;
+      box-shadow: 0 10px 32px rgba(55, 42, 22, 0.06);
+      transition: background 0.6s ease, border-color 0.6s ease, color 0.6s ease, transform 0.35s var(--ease-majestic), box-shadow 0.35s;
+    }
+    .manuscript-entry::before,
+    .manuscript-entry::after {
+      content: "";
+      position: absolute;
+      width: 10px; height: 10px;
+      border-color: rgba(166, 122, 50, 0.65);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .manuscript-entry::before { top: 6px; left: 6px; border-width: 1.5px 0 0 1.5px; }
+    .manuscript-entry::after { bottom: 6px; right: 6px; border-width: 0 1.5px 1.5px 0; }
+
+    .manuscript-entry:hover {
+      background: var(--ivory-hover);
+      transform: translateY(-2px);
+    }
+    .manuscript-entry.flash-locate {
+      border-color: var(--gold-baroque);
+      box-shadow: 0 0 32px rgba(204, 150, 56, 0.4);
+    }
+
+    /* 50%~90% 不安黄昏期：卡片微微泛冷发暗，透出隐约压迫感 */
+    body.mode-dusk .manuscript-entry {
+      background: rgba(226, 217, 203, 0.80);
+      border-color: rgba(145, 96, 52, 0.45);
+      box-shadow: 0 12px 34px rgba(30, 18, 16, 0.16);
+    }
+
+    /* 最后 10 条烽火降临：化为黑曜石焦烟金字 */
+    body.mode-war .manuscript-entry {
+      background: rgba(20, 14, 13, 0.76);
+      border-color: rgba(226, 152, 84, 0.36);
+      color: #f2e6d5;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.48);
+    }
+    body.mode-war .manuscript-entry:hover {
+      background: rgba(30, 19, 17, 0.88);
+      border-color: rgba(242, 175, 102, 0.62);
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--gold-baroque);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(166, 122, 50, 0.16);
+    }
+    body.mode-war .entry-top {
+      color: #e6a96b;
+      border-bottom-color: rgba(226, 152, 84, 0.18);
+    }
+
+    .entry-tag { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.08em; font-size: 0.78rem; }
+    .entry-text { font-size: 1.02rem; line-height: 1.92; white-space: pre-wrap; }
+
+    /* 50% 黄昏不安分界铭文 & 最后10条烽火分界铭文 */
+    .omen-divider {
+      padding: 36px 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      letter-spacing: 0.22em;
+      color: #7c5132;
+    }
+    .omen-divider::before, .omen-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(166, 108, 52, 0.55), transparent);
+    }
+    body.mode-dusk .omen-divider { color: #8c3d22; }
+    body.mode-war .omen-divider {
+      color: #f4b278;
+      text-shadow: 0 0 18px rgba(255, 105, 45, 0.6);
+    }
+
+    /* ==================== 巴洛克底部分页导航（每页 100 条） ==================== */
+    .pagination-bar {
+      margin-top: 44px;
+      padding: 18px 26px;
+      background: var(--ivory-glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      transition: background 0.55s, color 0.55s, border-color 0.55s;
+    }
+    body.mode-war .pagination-bar {
+      background: rgba(20, 14, 13, 0.78);
+      border-color: rgba(226, 152, 84, 0.36);
+      color: #f2e6d5;
+    }
+
+    .page-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .page-btn {
+      background: transparent;
+      border: 1px solid var(--gold-border);
+      color: inherit;
+      padding: 6px 14px;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      transition: all 0.25s;
+    }
+    .page-btn:hover:not(:disabled) {
+      background: var(--gold-baroque);
+      color: #fffaf0;
+      border-color: var(--gold-baroque);
+    }
+    .page-btn:disabled { opacity: 0.35; }
+
+    .page-jump-input {
+      width: 56px;
+      text-align: center;
+      background: rgba(166, 122, 50, 0.08);
+      border: 1px solid var(--gold-border);
+      color: inherit;
+      padding: 5px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    /* 右侧精简优雅日期轴 */
+    .date-rail {
+      position: sticky;
+      top: 114px;
+      padding-left: 16px;
+      border-left: 1px solid rgba(166, 122, 50, 0.35);
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .rail-heading {
+      font-family: var(--font-roman);
+      font-size: 0.68rem;
+      letter-spacing: 0.24em;
+      color: var(--gold-baroque);
+      margin-bottom: 14px;
+    }
+    body.mode-war .rail-heading { color: #e2b972; }
+
+    .rail-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .rail-month {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--ink-royal);
+      margin-top: 10px;
+      opacity: 0.72;
+    }
+    .rail-month:first-child { margin-top: 0; }
+    body.mode-war .rail-month { color: #f0dec0; }
+
+    .rail-btn {
+      position: relative;
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      padding: 4px 0 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-sub);
+      transition: color 0.25s, transform 0.25s;
+    }
+    .rail-btn:hover, .rail-btn.active {
+      color: var(--gold-baroque);
+      transform: translateX(4px);
+      font-weight: 600;
+    }
+    .rail-btn.active::before {
+      content: "◆";
+      position: absolute;
+      left: -21px;
+      top: 4px;
+      font-size: 9px;
+      color: var(--gold-baroque);
+    }
+    body.mode-war .rail-btn { color: rgba(240, 224, 200, 0.56); }
+    body.mode-war .rail-btn:hover, body.mode-war .rail-btn.active { color: #f4ca78; }
+    body.mode-war .rail-btn.active::before { color: #f4ca78; }
+
+    /* ==================== 锻体记录：任务面板 + 卡菈克 ==================== */
+    .quest-panel {
+      background: var(--ivory-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--gold-border);
+      padding: 24px 30px;
+      margin-bottom: 30px;
+    }
+    .quest-panel-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.06rem;
+      letter-spacing: 0.12em;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .quest-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 4px;
+      border-bottom: 1px solid rgba(166, 122, 50, 0.15);
+      font-size: 0.94rem;
+      transition: opacity 0.25s;
+    }
+    .quest-item:last-child { border-bottom: none; }
+    .quest-item.done { opacity: 0.48; text-decoration: line-through; }
+
+    .quest-left { display: flex; align-items: center; gap: 12px; }
+    .quest-box {
+      width: 13px; height: 13px;
+      border: 1.5px solid var(--gold-baroque);
+      transform: rotate(45deg);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .quest-item.done .quest-box {
+      background: #c84b26;
+      border-color: #c84b26;
+      box-shadow: 0 0 10px rgba(200, 75, 38, 0.55);
+    }
+
+    #karlach-dock {
+      position: fixed;
+      left: 26px;
+      bottom: 20px;
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    #karlach-dock.show { display: flex; }
+
+    .karlach-bubble {
+      background: rgba(252, 249, 242, 0.94);
+      border: 1px solid rgba(166, 122, 50, 0.52);
+      color: #2b1d16;
+      padding: 10px 15px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      max-width: 235px;
+      margin-bottom: 6px;
+      box-shadow: 0 8px 24px rgba(50, 30, 15, 0.14);
+    }
+    .karlach-sprite {
+      width: 128px;
+      height: auto;
+      mix-blend-mode: multiply;
+      user-select: none;
+      transition: transform 0.25s var(--ease-majestic);
+    }
+    .karlach-sprite:hover { transform: scale(1.06) translateY(-3px); }
+    .karlach-sprite.pop { animation: karlachPop 0.45s var(--ease-majestic); }
+    @keyframes karlachPop {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.13) translateY(-10px); }
+    }
+
+    /* ==================== 专栏网格 ==================== */
+    .subcat-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .subcat-tab {
+      background: rgba(251, 248, 240, 0.72);
+      border: 1px solid var(--gold-border);
+      color: var(--ink-sub);
+      padding: 8px 20px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      transition: all 0.25s;
+    }
+    .subcat-tab:hover, .subcat-tab.active {
+      background: var(--gold-baroque);
+      color: #fffaf0;
+      border-color: var(--gold-baroque);
+    }
+
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 28px;
+    }
+
+    .dossier-card {
+      position: relative;
+      background: var(--ivory-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--gold-border);
+      padding: 30px 28px;
+      min-height: 235px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 30px rgba(55, 42, 20, 0.06);
+      transition: transform 0.35s var(--ease-majestic), border-color 0.35s, box-shadow 0.35s, background 0.35s;
+    }
+    .dossier-card::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(166, 122, 50, 0.14);
+      pointer-events: none;
+    }
+    .dossier-card:hover {
+      transform: translateY(-5px);
+      background: var(--ivory-hover);
+      border-color: var(--gold-baroque);
+      box-shadow: 0 18px 42px rgba(65, 48, 20, 0.13);
+    }
+
+    body.mode-tavern .dossier-card {
+      background: rgba(24, 16, 12, 0.74);
+      border-color: rgba(217, 181, 108, 0.34);
+      color: #f4e8d2;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+    body.mode-tavern .dossier-card:hover {
+      background: rgba(34, 22, 16, 0.88);
+      border-color: #e6c278;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), 0 0 24px rgba(217, 165, 78, 0.18);
+    }
+
+    .card-kicker { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.08em; color: var(--gold-baroque); margin-bottom: 10px; }
+    body.mode-tavern .card-kicker { color: #e6be72; }
+
+    .card-title { font-family: var(--font-display); font-weight: 900; font-size: 1.28rem; letter-spacing: 0.06em; margin-bottom: 12px; line-height: 1.4; }
+    .card-excerpt { font-size: 0.91rem; color: var(--ink-sub); line-height: 1.75; margin-bottom: 20px; }
+    body.mode-tavern .card-excerpt { color: rgba(244, 232, 210, 0.72); }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid rgba(166, 122, 50, 0.18);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--gold-baroque);
+    }
+    body.mode-tavern .card-foot { color: #e2bd72; }
+
+    .rpg-mini { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .rpg-mini span {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border: 1px solid rgba(217, 181, 108, 0.3);
+      background: rgba(217, 181, 108, 0.08);
+      color: #ebd094;
+    }
+
+    /* ==================== 巴洛克典籍弹窗 ==================== */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(16, 13, 10, 0.62);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-mask.open { opacity: 1; pointer-events: auto; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 740px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #faf6ec;
+      color: var(--ink-royal);
+      border: 1px solid rgba(166, 122, 50, 0.65);
+      outline: 1px solid rgba(166, 122, 50, 0.25);
+      outline-offset: -8px;
+      padding: 42px clamp(26px, 4vw, 48px);
+      position: relative;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      transform: translateY(16px) scale(0.97);
+      transition: transform 0.35s var(--ease-majestic);
+    }
+    .modal-mask.open .modal-panel { transform: translateY(0) scale(1); }
+    body.mode-tavern .modal-panel { background: #1b130e; color: #f4e8d2; border-color: rgba(217, 181, 108, 0.55); }
+
+    .modal-close {
+      position: absolute;
+      top: 18px; right: 20px;
+      background: none;
+      border: 1px solid var(--gold-border);
+      color: inherit;
+      width: 34px; height: 34px;
+      font-size: 1rem;
+      opacity: 0.7;
+    }
+    .modal-close:hover { opacity: 1; border-color: var(--gold-baroque); }
+
+    .reader-body { margin-top: 24px; font-size: 1.02rem; line-height: 1.95; white-space: pre-wrap; }
+    .reader-body pre {
+      background: #181a20;
+      color: #b7e4c7;
+      padding: 16px 20px;
+      border-left: 3px solid var(--gold-baroque);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      overflow-x: auto;
+      margin: 18px 0;
+    }
+
+    .rpg-full-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+      padding: 16px;
+      border: 1px solid rgba(217, 181, 108, 0.3);
+      background: rgba(217, 181, 108, 0.06);
+      text-align: center;
+    }
+    .rpg-full-stats small { font-family: var(--font-mono); opacity: 0.65; display: block; }
+    .rpg-full-stats strong { font-family: var(--font-display); font-size: 1.35rem; color: #e2b866; }
+
+    .f-input, .f-select, .f-textarea {
+      width: 100%;
+      background: rgba(166, 122, 50, 0.06);
+      border: 1px solid var(--gold-border);
+      padding: 11px 14px;
+      color: inherit;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .f-input:focus, .f-select:focus, .f-textarea:focus { border-color: var(--gold-baroque); }
+    .f-textarea { min-height: 145px; resize: vertical; line-height: 1.75; }
+
+    @media (max-width: 900px) {
+      nav.grand-nav { height: auto; padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
+      .nav-tabs { order: 3; width: 100%; overflow-x: auto; }
+      .chronicle-layout { grid-template-columns: 1fr; }
+      .date-rail { display: none; }
+      #karlach-dock { left: 10px; bottom: 10px; }
+      .karlach-sprite { width: 92px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 巴洛克准星指针 -->
+  <div id="cursor-core"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- 电影级三阶段背景层 -->
+  <div class="cinema-backdrop">
+    <div id="plate-meadow" class="bg-plate"></div>
+    <div id="veil-day"></div>
+    <div id="veil-dusk"></div>
+
+    <div id="plate-ruins" class="bg-plate"></div>
+    <div id="veil-war"></div>
+
+    <div id="plate-tavern" class="bg-plate"></div>
+    <div id="veil-tavern"></div>
+
+    <canvas id="fx-canvas"></canvas>
+  </div>
+
+  <!-- 启程幕布 -->
+  <div id="start-gate">
+    <div class="gate-frame">
+      <div class="gate-roman">GRAND CHRONICLE</div>
+      <h1 class="gate-title">异界编年史</h1>
+      <div class="gate-sub">日照风车青草坡 · 夜火铁骑旧城垣</div>
+      <button class="gate-btn" id="enter-btn">拔剑启程</button>
+    </div>
+  </div>
+
+  <!-- 双剑交锋剧场 -->
+  <div id="intro-stage"></div>
+  <div id="slash-1" class="slash-beam"></div>
+  <div id="slash-2" class="slash-beam"></div>
+  <div id="intro-flash"></div>
+  <div id="logo-mover" class="state-hidden"><img src="logo.png" alt="Logo"></div>
+
+  <!-- 真·羊皮纸质感巴洛克顶栏 -->
+  <nav class="grand-nav">
+    <div class="brand" id="replay-intro" title="点击重播开场双剑动画">
+      <div id="nav-logo-slot">
+        <img id="nav-logo-img" src="logo.png" alt="Logo">
+      </div>
+      <div class="brand-titles">
+        <span class="brand-cn">异界编年史</span>
+        <span class="brand-en">CHRONICLE ARCHIVE</span>
+      </div>
+    </div>
+
+    <div class="nav-tabs" id="nav-tabs">
+      <button class="nav-tab active" data-tab="diary">日暮手札</button>
+      <button class="nav-tab" data-tab="fitness">锻体记录</button>
+      <button class="nav-tab" data-tab="trpg">冒险者工会</button>
+      <button class="nav-tab" data-tab="plc">工业魔导书</button>
+      <button class="nav-tab" data-tab="misc">无限扩展档案馆</button>
+    </div>
+
+    <!-- 极简音符开关（开启=纯粹音符，关闭=斜杠音符） -->
+    <button class="audio-icon-btn" id="mute-btn" title="开启 / 静音">
+      <svg id="audio-icon-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/>
+        <circle cx="6" cy="18" r="3"/>
+        <circle cx="18" cy="16" r="3"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- 主舞台 -->
+  <main class="app-shell" id="app-shell"></main>
+
+  <!-- 卡菈克双形态小人 -->
+  <div id="karlach-dock">
+    <div class="karlach-bubble" id="karlach-text">嘿，士兵！今天就差最后一组了，戳我给你打气！</div>
+    <img id="karlach-img" class="karlach-sprite" src="karlach1.png" alt="Karlach">
+  </div>
+
+  <!-- 阅读器与撰写弹窗 -->
+  <div class="modal-mask" id="modal-reader">
+    <div class="modal-panel">
+      <button class="modal-close" onclick="closeModal('modal-reader')">✕</button>
+      <div id="reader-slot"></div>
+    </div>
+  </div>
+  <div class="modal-mask" id="modal-compose">
+    <div class="modal-panel" style="max-width:580px;">
+      <button class="modal-close" onclick="closeModal('modal-compose')">✕</button>
+      <div id="compose-slot"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== 1. 丝滑淡入淡出音频管理器（含精确 dB 控制 + 声效2.mp3） ==================== */
+    const AudioVault = {
+      muted: false,
+      sessionId: 0,
+      activeTracks: [], // { el, fadeTimer, stopTimer }
+
+      // 立即硬停（用于静音或新开场）
+      stopImmediate() {
+        this.sessionId++;
+        this.activeTracks.forEach(t => {
+          if (t.fadeTimer) clearInterval(t.fadeTimer);
+          if (t.stopTimer) clearTimeout(t.stopTimer);
+          t.el.pause();
+          t.el.currentTime = 0;
+        });
+        this.activeTracks = [];
+      },
+
+      // 丝滑淡出所有当前音轨（切换离开冒险者工会时绝不戛然而止！）
+      fadeOutAll(durationMs = 720) {
+        this.sessionId++;
+        const fading = this.activeTracks.slice();
+        this.activeTracks = [];
+
+        fading.forEach(t => {
+          if (t.fadeTimer) clearInterval(t.fadeTimer);
+          if (t.stopTimer) clearTimeout(t.stopTimer);
+          const startVol = t.el.volume;
+          const steps = 18;
+          const stepTime = durationMs / steps;
+          let curStep = 0;
+
+          const timer = setInterval(() => {
+            curStep++;
+            const nextVol = startVol * (1 - curStep / steps);
+            if (curStep >= steps || nextVol <= 0.002) {
+              clearInterval(timer);
+              t.el.volume = 0;
+              t.el.pause();
+              t.el.currentTime = 0;
+            } else {
+              t.el.volume = nextVol;
+            }
+          }, stepTime);
+        });
+      },
+
+      // 播放击剑声效 sword.mp3
+      playSwordSfx() {
+        if (this.muted) return;
+        const sfx = new Audio('sword.mp3');
+        sfx.volume = 0.34;
+        sfx.play().catch(() => {});
+      },
+
+      // 播放单条音轨（支持淡入、指定时长后淡出）
+      _spawnTrack(src, { targetVol = 0.14, loop = false, fadeInMs = 0, playMs = null, fallbackSrc = null } = {}) {
+        const mySession = this.sessionId;
+        const el = new Audio(src);
+        el.loop = loop;
+        el.volume = fadeInMs > 0 ? 0.001 : targetVol;
+
+        const record = { el, fadeTimer: null, stopTimer: null };
+        this.activeTracks.push(record);
+
+        const handleErr = () => {
+          if (fallbackSrc && mySession === this.sessionId) {
+            this._spawnTrack(fallbackSrc, { targetVol, loop, fadeInMs, playMs, fallbackSrc: null });
+          }
+        };
+        el.addEventListener('error', handleErr);
+
+        el.play().then(() => {
+          if (mySession !== this.sessionId || this.muted) {
+            el.pause();
+            return;
+          }
+          // 丝滑淡入
+          if (fadeInMs > 0) {
+            const steps = 16;
+            let step = 0;
+            record.fadeTimer = setInterval(() => {
+              if (mySession !== this.sessionId) { clearInterval(record.fadeTimer); return; }
+              step++;
+              el.volume = Math.min(targetVol, targetVol * (step / steps));
+              if (step >= steps) clearInterval(record.fadeTimer);
+            }, fadeInMs / steps);
+          }
+          // 指定时长后丝滑淡出（开场 5.8 秒前奏用）
+          if (playMs && !loop) {
+            record.stopTimer = setTimeout(() => {
+              if (mySession !== this.sessionId) return;
+              const steps = 18;
+              let step = 0;
+              const sv = el.volume;
+              record.fadeTimer = setInterval(() => {
+                if (mySession !== this.sessionId) { clearInterval(record.fadeTimer); return; }
+                step++;
+                const nv = sv * (1 - step / steps);
+                if (step >= steps || nv <= 0.002) {
+                  clearInterval(record.fadeTimer);
+                  el.volume = 0;
+                  el.pause();
+                } else {
+                  el.volume = nv;
+                }
+              }, 55);
+            }, playMs);
+          }
+        }).catch(handleErr);
+      },
+
+      // 开场 5.8 秒前奏（延长至近 6 秒，保留完整尾音）
+      playIntroBgm() {
+        if (this.muted) return;
+        this.stopImmediate();
+        this._spawnTrack('bgm.mp3', {
+          targetVol: 0.16,
+          loop: false,
+          fadeInMs: 220,
+          playMs: 5800,
+          fallbackSrc: '127935706-1-208.mp3'
+        });
+      },
+
+      // 冒险者工会：bgm 降 4~5dB (0.068)，声效2 人声更低 (0.036)，丝滑淡入
+      startTavernAudio() {
+        if (this.muted) return;
+        this.fadeOutAll(300);
+        // 吟游诗人 BGM（约比之前 0.12 降低 4.8 dB）
+        this._spawnTrack('bgm.mp3', {
+          targetVol: 0.068,
+          loop: true,
+          fadeInMs: 750,
+          fallbackSrc: '127935706-1-208.mp3'
+        });
+        // 酒馆人群低语声效2.mp3（比音乐声更低，只做环境衬托）
+        this._spawnTrack('声效2.mp3', {
+          targetVol: 0.036,
+          loop: true,
+          fadeInMs: 900
+        });
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) {
+          this.fadeOutAll(350);
+        } else if (currentTab === 'trpg') {
+          this.startTavernAudio();
+        }
+        return this.muted;
+      }
+    };
+
+    /* ==================== 2. 初始数据（10条日记方便直观测试三阶段演变；分页每页100条） ==================== */
+    const PAGE_SIZE = 100;
+
+    const SEED_DATA = {
+      diary: [
+        { id: 'd1', date: '2026-11-28', time: '15:30', tag: '晴空微风', content: '站在这座山坡上看着远处的白城与风车，总觉得生活哪怕再忙，也该给自己留出一片能吹到微风的草地。' },
+        { id: 'd2', date: '2026-11-26', time: '18:20', tag: '极致浪漫', content: '比起刻意的黑深残，我更爱那种宏大而热烈的浪漫——盛世时如烟花满天，落幕时亦轰轰烈烈。' },
+        { id: 'd3', date: '2026-11-23', time: '20:10', tag: '猎魔人', content: '重读《猎魔人》原著，陶森特的阳光、葡萄酒与骑士精神真是百读不厌。好想有生之年也能亲眼看看那样的庄园。' },
+        { id: 'd4', date: '2026-11-20', time: '19:45', tag: '日常碎片', content: '下班路上买了一碗热腾腾的牛肉面，晚霞把整条街染成金色，感觉今天所有的疲惫都被轻轻接住了。' },
+        { id: 'd5', date: '2026-11-16', time: '21:15', tag: '世界史', content: '把大航海时代和明朝中后期的史料摆在同一条时间轴上对照着看，那种波澜壮阔的历史纵深感让人久久回味。' },
+        { id: 'd6', date: '2026-11-12', time: '22:40', tag: '暮色将至', content: '读到盛唐由开元盛世骤然跌入安史之乱的那一页，忽然觉得天色好像也跟着沉了下来。山雨欲来风满楼。' },
+        { id: 'd7', date: '2026-11-08', time: '23:20', tag: '阴云渐聚', content: '最近连续几天加班，走出写字楼时夜风冷得刺骨。街灯昏暗，心里莫名升起一阵说不清道不明的焦躁。' },
+        { id: 'd8', date: '2026-11-02', time: '00:15', tag: '微烟初起', content: '有时候人就是会在某一个瞬间突然感到精疲力竭，仿佛远方的地平线上已经开始升起黑色的烟柱。' },
+        { id: 'd9', date: '2026-10-25', time: '01:05', tag: '烽火连天', content: '翻完博德之门3第三章围城与血火交织的剧情，看着漫天火光映照城垣，心里震撼得久久说不出话。' },
+        { id: 'd10', date: '2026-10-14', time: '02:10', tag: '长夜余烬', content: '滑到这一页最深处，把所有不甘、牢骚与旧日硝烟都留给这片烈火与黑夜吧。往上滑，微风与青草永远在等你。' }
+      ],
+      fitness: [
+        { id: 'f1', date: '2026-11-27', time: '20:20', tag: '胸 + 三头', content: '杠铃卧推 75kg 4x8 稳稳推完！最后一组力竭的时候感觉卡菈克就在旁边吼着让我顶起来。' },
+        { id: 'f2', date: '2026-11-23', time: '19:45', tag: '背部强化', content: '引体向上自重 4x10 + 杠铃划船。练完冲个热水澡，通体舒畅。' },
+        { id: 'f3', date: '2026-11-18', time: '21:10', tag: '下肢试炼', content: '深蹲 90kg 5x5 + 罗马尼亚硬拉。走出健身房微风一吹，腿虽然软了，人却格外清醒。' }
+      ],
+      quests: [
+        { id: 'q1', type: '主线', title: '卧推突破 85kg 里程碑（当前 75kg）', done: false },
+        { id: 'q2', type: '主线', title: '本周完成 4 次力量训练打卡', done: true },
+        { id: 'q3', type: '支线', title: '每次训练结束后认真拉伸 10 分钟', done: false },
+        { id: 'q4', type: '支线', title: '每日摄入足量优质蛋白并喝够 2L 水', done: false }
+      ],
+      trpg: [
+        {
+          id: 't1',
+          title: '卡西乌斯 · 逐风圣武士',
+          tag: 'DND 5E · 6级',
+          date: '2026-11-21',
+          stats: { STR: 17, DEX: 12, CON: 14, INT: 11, WIS: 12, CHA: 16 },
+          excerpt: '怀揣古老骑士浪漫的边境旅者。哪怕身陷泥沼，也坚信黎明前的誓言值得以命相托。',
+          body: '【背景档案】\n出身没落帝国骑士家族，在北方要塞陷落后带着一把银纹长剑踏上旅途。\n\n【核心装备】\n- 誓约长剑 +1\n- 旧帝国鎏金怀表\n- 陶森特陈酿皮囊\n\n【酒馆传闻】\n常在夜幕降临时坐在酒馆二楼栏杆旁俯瞰大厅，一杯黑麦酒便能换他讲述半部帝国兴亡史。'
+        },
+        {
+          id: 't2',
+          title: '陈墨 · 古籍修复师',
+          tag: 'COC 7th · 调查员',
+          date: '2026-10-19',
+          stats: { STR: 45, DEX: 60, INT: 80, POW: 65, EDU: 85, SAN: 68 },
+          excerpt: '通晓中外古史的文献修复师，总能从泛黄残卷中窥见历史暗流与不可名状的真相。',
+          body: '【招牌技能】\n图书馆使用 80% / 历史 80% / 侦查 70% / 说服 65% / 神秘学 55%。\n\n【跑团战绩】\n在暴雨古堡模组中凭一页拉丁文残卷逆转局势，全队零阵亡通关。'
+        }
+      ],
+      plc: [
+        {
+          id: 'p1',
+          title: '西门子 S7-1200：起保停与软硬双互锁规范',
+          tag: 'SIEMENS · 梯形图 / ST',
+          date: '2026-11-26',
+          excerpt: '总结电机正反转控制的核心防呆要点：急停常闭触点（NC）失效安全原则，以及软硬件双重互锁标准写法。',
+          body: '【工程铁律】\n1. 急停按钮（E-Stop）硬件必须接常闭点（NC），确保断线即停机。\n2. 接触器硬互锁 + PLC 内部软互锁双保险，严防相间短路。\n\n<pre>// ST 结构化文本示例\nIF #Start_FWD AND NOT #Stop_Btn AND NOT #Motor_REV THEN\n    #Motor_FWD := TRUE;\nEND_IF;\nIF #Stop_Btn OR #E_Stop THEN\n    #Motor_FWD := FALSE;\n    #Motor_REV := FALSE;\nEND_IF;</pre>'
+        },
+        {
+          id: 'p2',
+          title: 'Modbus RTU RS485 多从站状态机轮询笔记',
+          tag: '工业通信 · RS485',
+          date: '2026-11-11',
+          excerpt: '摒弃死板定时器轮询撞车，用 DONE / ERROR 标志位驱动步进状态机，稳定挂载多台变频器与仪表。',
+          body: '【架构核心】\n- 收到当前从站 DONE 或 ERROR 信号后，Step 状态字才步进至下一站。\n- RS485 总线首尾务必加装 120Ω 终端电阻。'
+        }
+      ],
+      miscCategories: ['编程学习', '旅行笔记', '装修日记'],
+      misc: [
+        { id: 'm1', subcat: '编程学习', title: '从零打造属于自己的异世界个人网站', tag: 'HTML / CSS / JS', date: '2026-11-28', excerpt: '把像素级对齐的白昼草地与暗夜烽火做成三段式史诗转场，原来编程真的能把脑海里的浪漫具象化。', body: '今天终于把整套属于自己的个人档案站做到了理想形态！接下来准备部署到公网，手机电脑随时都能打开。' },
+        { id: 'm2', subcat: '旅行笔记', title: '长安城墙夜行：盛唐月色照古今', tag: '历史漫游', date: '2026-10-05', excerpt: '傍晚登上城墙，夕阳与红灯笼交映，千年前的雄伟浪漫扑面而来。', body: '历史书里的文字再精彩，也比不上亲手抚摸百年青砖那一刻的心跳。' },
+        { id: 'm3', subcat: '装修日记', title: '理想书房规划：深色胡桃木与巴洛克暖光', tag: '空间美学', date: '2026-09-18', excerpt: '一张宽大实木桌、满墙历史与奇幻典籍、柔和的 3200K 重点照明。', body: '备忘：提前预埋桌下理线槽，预留展示柜放猎魔人徽章与跑团骰子塔。' }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('chronicle_baroque_v5')) || structuredClone(SEED_DATA);
+    let currentTab = 'diary';
+    let currentMiscSub = state.miscCategories[0] || '编程学习'; // 默认编程学习，去掉“全部”
+    let pageState = { diary: 1, fitness: 1 };
+
+    function saveState() {
+      localStorage.setItem('chronicle_baroque_v5', JSON.stringify(state));
+    }
+
+    /* ==================== 3. 修复后的开场双剑动画（居中耀眼现身 -> 5.8s BGM -> 归位左上角） ==================== */
+    function runIntro() {
+      const stage = document.getElementById('intro-stage');
+      const s1 = document.getElementById('slash-1');
+      const s2 = document.getElementById('slash-2');
+      const flash = document.getElementById('intro-flash');
+      const mover = document.getElementById('logo-mover');
+      const navSlot = document.getElementById('nav-logo-slot');
+      const navImg = document.getElementById('nav-logo-img');
+      const shell = document.getElementById('app-shell');
+
+      AudioVault.stopImmediate();
+      stage.classList.add('active');
+      s1.classList.remove('fire');
+      s2.classList.remove('fire');
+      flash.classList.remove('boom');
+
+      // 关键修复：彻底清除行内 style，只靠 CSS class 控制，确保居中清晰现身！
+      mover.removeAttribute('style');
+      mover.className = 'state-hidden';
+      mover.style.display = 'block';
+      void mover.offsetWidth; // 强制触发重绘
+
+      navImg.style.opacity = '0';
+
+      // 0.12s：击剑声效 + 第一道剑光
+      setTimeout(() => {
+        AudioVault.playSwordSfx();
+        s1.classList.add('fire');
+      }, 120);
+
+      // 0.44s：第二道交叉剑光 + 剑光爆发 + 你的双剑 logo.png 居中震撼现身！
+      setTimeout(() => {
+        s2.classList.add('fire');
+        flash.classList.add('boom');
+        mover.className = 'state-center';
+      }, 440);
+
+      // 0.96s：响起 5.8 秒低音量《the first town》完整前奏
+      setTimeout(() => {
+        AudioVault.playIntroBgm();
+      }, 960);
+
+      // 2.65s：双剑 Logo 丝滑飞向左上角金环徽章，揭开宏大主页
+      setTimeout(() => {
+        const rect = navSlot.getBoundingClientRect();
+        mover.className = 'state-docking';
+        mover.style.left = `${rect.left}px`;
+        mover.style.top = `${rect.top}px`;
+        mover.style.transform = 'translate(0, 0) scale(1)';
+        stage.classList.remove('active');
+        shell.classList.add('revealed');
+      }, 2650);
+
+      // 3.85s：无缝交接给导航静态 Logo
+      setTimeout(() => {
+        navImg.style.opacity = '1';
+        mover.style.display = 'none';
+      }, 3850);
+    }
+
+    document.getElementById('enter-btn').addEventListener('click', () => {
+      const gate = document.getElementById('start-gate');
+      gate.style.opacity = '0';
+      setTimeout(() => gate.style.display = 'none', 800);
+      runIntro();
+    });
+    document.getElementById('replay-intro').addEventListener('click', runIntro);
+
+    // 极简音符 SVG 切换（带斜杠表示静音）
+    const NOTE_ON_SVG = `<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>`;
+    const NOTE_OFF_SVG = `<path d="M9 18V5l12-2v13" opacity="0.48"/><circle cx="6" cy="18" r="3" opacity="0.48"/><circle cx="18" cy="16" r="3" opacity="0.48"/><line x1="2" y1="2" x2="22" y2="22" stroke-width="2.1"/>`;
+
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      const isMuted = AudioVault.toggleMute();
+      document.getElementById('audio-icon-svg').innerHTML = isMuted ? NOTE_OFF_SVG : NOTE_ON_SVG;
+    });
+
+    /* ==================== 4. 三段式史诗推进引擎（前50%晴空 -> 50%~90%不安黄昏 -> 最后10条烈火侵蚀） ==================== */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fctx = fxCanvas.getContext('2d');
+    let duskProg = 0, targetDusk = 0;   // 50% -> 90% 不安变暗进度
+    let burnProg = 0, targetBurn = 0;   // 最后 10 条换图侵蚀进度
+    let fxParticles = [];
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    resizeFx();
+    window.addEventListener('resize', resizeFx);
+
+    for (let i = 0; i < 60; i++) {
+      fxParticles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2 + 0.7,
+        life: Math.random()
+      });
+    }
+
+    // 精准按当前页条数计算触发位置（100条时：第50条起变暗，第90条起即最后10条换图！）
+    function computeScrollStages() {
+      const plateMeadow = document.getElementById('plate-meadow');
+      const veilDay = document.getElementById('veil-day');
+      const veilDusk = document.getElementById('veil-dusk');
+      const plateRuins = document.getElementById('plate-ruins');
+      const veilWar = document.getElementById('veil-war');
+      const plateTavern = document.getElementById('plate-tavern');
+      const veilTavern = document.getElementById('veil-tavern');
+
+      if (currentTab === 'trpg') {
+        document.body.classList.add('mode-tavern');
+        document.body.classList.remove('mode-dusk', 'mode-war');
+        plateTavern.style.opacity = '1';
+        veilTavern.style.opacity = '1';
+        plateMeadow.style.opacity = '0';
+        veilDay.style.opacity = '0';
+        veilDusk.style.opacity = '0';
+        plateRuins.style.opacity = '0';
+        veilWar.style.opacity = '0';
+        targetDusk = 0;
+        targetBurn = 0;
+        return;
+      }
+
+      document.body.classList.remove('mode-tavern');
+      plateTavern.style.opacity = '0';
+      veilTavern.style.opacity = '0';
+      plateMeadow.style.opacity = '1';
+
+      if (currentTab !== 'diary') {
+        targetDusk = 0;
+        targetBurn = 0;
+        return;
+      }
+
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const y = window.scrollY;
+      const cards = document.querySelectorAll('.manuscript-entry');
+      const count = cards.length;
+
+      let duskStartY, fireStartY;
+
+      if (count >= 20) {
+        // 真实长列表（如满页 100 条）：严格第 50% 条开始不安变暗，最后 10 条开始换图！
+        const midCard = cards[Math.floor(count * 0.5)];
+        const last10Card = cards[Math.max(0, count - 10)];
+        duskStartY = Math.max(0, midCard.offsetTop - window.innerHeight * 0.65);
+        fireStartY = Math.max(duskStartY + 120, last10Card.offsetTop - window.innerHeight * 0.55);
+      } else {
+        // 初期条目较少时按同样比例体验完整三段式：50%起变暗，最后20%（约最后2~3条）换图至页尾完全烧毁
+        duskStartY = maxScroll * 0.42;
+        fireStartY = maxScroll * 0.72;
+      }
+
+      const fireEndY = maxScroll * 0.98;
+
+      targetDusk = Math.min(1, Math.max(0, (y - duskStartY) / Math.max(1, fireStartY - duskStartY)));
+      targetBurn = Math.min(1, Math.max(0, (y - fireStartY) / Math.max(1, fireEndY - fireStartY)));
+    }
+
+    window.addEventListener('scroll', computeScrollStages);
+
+    let animTime = 0;
+    function renderFxLoop() {
+      animTime += 0.025;
+      duskProg += (targetDusk - duskProg) * 0.08;
+      burnProg += (targetBurn - burnProg) * 0.085;
+
+      const plateMeadow = document.getElementById('plate-meadow');
+      const plateRuins = document.getElementById('plate-ruins');
+      const veilDay = document.getElementById('veil-day');
+      const veilDusk = document.getElementById('veil-dusk');
+      const veilWar = document.getElementById('veil-war');
+
+      if (currentTab !== 'trpg') {
+        const zoom = 1.03 + duskProg * 0.018 + burnProg * 0.032;
+        plateMeadow.style.transform = `scale(${zoom.toFixed(4)})`;
+        plateRuins.style.transform = `scale(${zoom.toFixed(4)})`;
+
+        // 阶段2（50%~90%）：第一张图本身压暗、降温、透出山雨欲来的不安感！
+        const mBright = (1.03 - duskProg * 0.36).toFixed(3);
+        const mSat = (0.95 - duskProg * 0.32).toFixed(3);
+        const mBlur = (2.8 - duskProg * 0.4).toFixed(2);
+        plateMeadow.style.filter = `blur(${mBlur}px) saturate(${mSat}) brightness(${mBright})`;
+
+        veilDay.style.opacity = Math.max(0, 1 - duskProg * 0.85 - burnProg * 0.5).toFixed(3);
+        veilDusk.style.opacity = Math.max(0, duskProg * (1 - burnProg * 0.8)).toFixed(3);
+
+        // 阶段3（最后10条）：从远方燃烧城镇 (74%, 66%) 炸开烈火侵蚀遮罩！
+        if (burnProg <= 0.005) {
+          plateRuins.style.opacity = '0';
+        } else {
+          plateRuins.style.opacity = '1';
+          const innerR = burnProg * 142;
+          const feather = 18;
+          const maskStr = `radial-gradient(circle at 74% 66%, #000 ${Math.max(0, innerR - feather)}%, rgba(0,0,0,0.88) ${Math.max(0, innerR - feather * 0.35)}%, transparent ${innerR + feather * 0.65}%)`;
+          plateRuins.style.webkitMaskImage = maskStr;
+          plateRuins.style.maskImage = maskStr;
+        }
+        veilWar.style.opacity = Math.min(1, burnProg * 1.08).toFixed(3);
+
+        document.body.classList.toggle('mode-dusk', duskProg > 0.35 && burnProg <= 0.42);
+        document.body.classList.toggle('mode-war', burnProg > 0.42);
+      }
+
+      // 绘制 Canvas 点缀：不安黄昏期远城脉冲红光 + 飘灰；最后10条灼热火线冲击波 + 漫天火星
+      fctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      const cx = fxCanvas.width * 0.74;
+      const cy = fxCanvas.height * 0.66;
+      const maxDist = Math.hypot(fxCanvas.width, fxCanvas.height);
+
+      // 不安黄昏点缀：远方谷地隐隐闪烁的不祥火光呼吸
+      if (currentTab === 'diary' && duskProg > 0.25 && burnProg < 0.25) {
+        const pulse = 0.75 + Math.sin(animTime * 2.2) * 0.25;
+        const ominGrad = fctx.createRadialGradient(cx, cy, 4, cx, cy, 240);
+        ominGrad.addColorStop(0, `rgba(255, 110, 35, ${(duskProg * 0.28 * pulse).toFixed(3)})`);
+        ominGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        fctx.fillStyle = ominGrad;
+        fctx.fillRect(0, 0, fxCanvas.width, fxCanvas.height);
+      }
+
+      // 最后10条侵蚀进行中：灼热火线前沿环
+      if (currentTab === 'diary' && burnProg > 0.01 && burnProg < 0.96) {
+        const ringR = (burnProg * 1.18) * maxDist * 0.92;
+        const grad = fctx.createRadialGradient(cx, cy, Math.max(1, ringR - 95), cx, cy, ringR + 55);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(0.55, 'rgba(185, 48, 12, 0.24)');
+        grad.addColorStop(0.76, 'rgba(255, 138, 42, 0.45)');
+        grad.addColorStop(0.87, 'rgba(255, 224, 145, 0.24)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        fctx.fillStyle = grad;
+        fctx.fillRect(0, 0, fxCanvas.width, fxCanvas.height);
+      }
+
+      const isTavern = currentTab === 'trpg';
+      fxParticles.forEach(p => {
+        if (isTavern) {
+          p.y -= 0.22;
+          p.x += Math.sin(p.y * 0.015) * 0.2;
+          if (p.y < 0) { p.y = fxCanvas.height; p.x = Math.random() * fxCanvas.width; }
+          fctx.fillStyle = 'rgba(255, 205, 120, 0.34)';
+        } else if (burnProg > 0.15) {
+          // 战火火星由右下燃烧城镇斜飞上升
+          p.y -= (0.9 + burnProg * 1.6);
+          p.x -= 0.4;
+          if (p.y < -10 || p.x < -10) {
+            p.x = cx + (Math.random() - 0.35) * fxCanvas.width * 0.65;
+            p.y = fxCanvas.height + Math.random() * 60;
+          }
+          fctx.fillStyle = `rgba(255, ${118 + Math.round(p.life * 90)}, 40, ${(0.25 + burnProg * 0.6).toFixed(2)})`;
+        } else if (duskProg > 0.25) {
+          // 不安黄昏期：缓慢下沉/斜飘的冷灰细屑
+          p.x -= 0.35;
+          p.y += 0.28;
+          if (p.x < -10 || p.y > fxCanvas.height + 10) {
+            p.x = fxCanvas.width + 10;
+            p.y = Math.random() * fxCanvas.height;
+          }
+          fctx.fillStyle = `rgba(210, 198, 185, ${(duskProg * 0.42).toFixed(2)})`;
+        } else {
+          // 晴空柔和光尘
+          p.x += 0.32;
+          p.y += Math.sin(p.x * 0.01) * 0.22;
+          if (p.x > fxCanvas.width + 10) { p.x = -10; p.y = Math.random() * fxCanvas.height; }
+          fctx.fillStyle = 'rgba(255, 252, 236, 0.46)';
+        }
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        fctx.fill();
+      });
+
+      requestAnimationFrame(renderFxLoop);
+    }
+    renderFxLoop();
+
+    /* ==================== 5. 巴洛克指针跟随 ==================== */
+    const cCore = document.getElementById('cursor-core');
+    const cRing = document.getElementById('cursor-ring');
+    let mx = window.innerWidth / 2, my = window.innerHeight / 2, rx = mx, ry = my;
+    window.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cCore.style.left = `${mx}px`; cCore.style.top = `${my}px`;
+    });
+    (function loopCur() {
+      rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+      cRing.style.left = `${rx}px`; cRing.style.top = `${ry}px`;
+      requestAnimationFrame(loopCur);
+    })();
+    document.addEventListener('mouseover', e => {
+      if (e.target.closest('button, a, .dossier-card, .quest-item, .brand, #karlach-img')) document.body.classList.add('cursor-hover');
+    });
+    document.addEventListener('mouseout', e => {
+      if (e.target.closest('button, a, .dossier-card, .quest-item, .brand, #karlach-img')) document.body.classList.remove('cursor-hover');
+    });
+
+    /* ==================== 6. 卡菈克双形态概率切换 ==================== */
+    const KARLACH_NORMAL = [
+      '干得漂亮，士兵！今天状态绝佳，给你点个赞！',
+      '保持这个节奏，锻体结束后带你去冒险者工会喝一杯！',
+      '微风和阳光都不错，但你的肌肉线条更耀眼！'
+    ];
+    const KARLACH_FIRE = [
+      '烧起来啊士兵！！别停下，再顶完最后一组！！',
+      '我的地狱引擎都沸腾了！拿出你对抗恶魔的气势！',
+      '偷懒？不存在的！把这组重量狠狠举过头顶！！'
+    ];
+    let karlachState = 1;
+
+    function triggerKarlach(forceFire = false) {
+      const img = document.getElementById('karlach-img');
+      const txt = document.getElementById('karlach-text');
+      if (forceFire) karlachState = 2;
+      else if (Math.random() < 0.6) karlachState = karlachState === 1 ? 2 : 1;
+      img.src = karlachState === 1 ? 'karlach1.png' : 'karlach2.png';
+      const pool = karlachState === 1 ? KARLACH_NORMAL : KARLACH_FIRE;
+      txt.textContent = pool[Math.floor(Math.random() * pool.length)];
+      img.classList.remove('pop');
+      void img.offsetWidth;
+      img.classList.add('pop');
+    }
+    document.getElementById('karlach-img').addEventListener('click', () => triggerKarlach(false));
+
+    /* ==================== 7. 五大板块渲染引擎（含每页100条分页） ==================== */
+    const shell = document.getElementById('app-shell');
+    const karlachDock = document.getElementById('karlach-dock');
+    let prevTab = 'diary';
+
+    function renderView() {
+      karlachDock.classList.toggle('show', currentTab === 'fitness');
+
+      // 丝滑音轨调度：进「冒险者工会」淡入，切出时 0.7 秒丝滑淡出，绝不戛然而止！
+      if (currentTab === 'trpg' && prevTab !== 'trpg') {
+        AudioVault.startTavernAudio();
+      } else if (currentTab !== 'trpg' && prevTab === 'trpg') {
+        AudioVault.fadeOutAll(720);
+      }
+      prevTab = currentTab;
+
+      if (currentTab === 'diary') renderDiary();
+      else if (currentTab === 'fitness') renderFitness();
+      else if (currentTab === 'trpg') renderGrid('trpg', 'ADVENTURERS\' GUILD', '冒险者工会', '夜色深沉，壁炉正旺，吟游诗人低声拨响琴弦。这里珍藏着每一次跑团的英雄卷宗。');
+      else if (currentTab === 'plc') renderGrid('plc', 'INDUSTRIAL GRIMOIRE', '工业魔导书', '梯形图、ST 结构化文本与工业总线调试手记，将钢铁机械化为精密艺术。');
+      else if (currentTab === 'misc') renderMisc();
+
+      // 等待 DOM 更新完毕后重算触发坐标
+      requestAnimationFrame(computeScrollStages);
+    }
+
+    function buildDateRail(items) {
+      const groups = {};
+      items.forEach(it => {
+        const ym = it.date.slice(0, 7);
+        if (!groups[ym]) groups[ym] = [];
+        groups[ym].push(it);
+      });
+      let html = '';
+      Object.keys(groups).forEach((ym, gIdx) => {
+        html += `<li class="rail-month">${ym.replace('-', ' · ')}</li>`;
+        groups[ym].forEach((it, idx) => {
+          html += `<li><button class="rail-btn ${gIdx === 0 && idx === 0 ? 'active' : ''}" data-target="item-${it.id}">${it.date.slice(5)} · ${esc(it.tag.slice(0, 4))}</button></li>`;
+        });
+      });
+      return `<aside class="date-rail"><div class="rail-heading">TIMELINE INDEX</div><ul class="rail-list">${html}</ul></aside>`;
+    }
+
+    function bindDateRail() {
+      document.querySelectorAll('.rail-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (!target) return;
+          document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.classList.add('flash-locate');
+          setTimeout(() => target.classList.remove('flash-locate'), 1300);
+        });
+      });
+    }
+
+    /* 生成底部巴洛克分页条（每页 100 条） */
+    function buildPaginationBar(key, totalCount) {
+      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+      const cur = Math.min(pageState[key], totalPages);
+      pageState[key] = cur;
+      return `
+        <div class="pagination-bar">
+          <div>当前第 <strong>${cur}</strong> 页 / 共 <strong>${totalPages}</strong> 页（共 ${totalCount} 条 · 每页 ${PAGE_SIZE} 条）</div>
+          <div class="page-controls">
+            <button class="page-btn" ${cur <= 1 ? 'disabled' : ''} onclick="goPage('${key}', ${cur - 1})">上一页</button>
+            <input type="number" min="1" max="${totalPages}" value="${cur}" class="page-jump-input" id="jump-${key}" onkeydown="if(event.key==='Enter') goPage('${key}', this.value)">
+            <button class="page-btn" onclick="goPage('${key}', document.getElementById('jump-${key}').value)">跳转</button>
+            <button class="page-btn" ${cur >= totalPages ? 'disabled' : ''} onclick="goPage('${key}', ${cur + 1})">下一页</button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.goPage = function(key, num) {
+      const totalPages = Math.max(1, Math.ceil(state[key].length / PAGE_SIZE));
+      const p = Math.min(totalPages, Math.max(1, parseInt(num, 10) || 1));
+      pageState[key] = p;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderView();
+    };
+
+    /* 板块 1：日暮手札（每页100条 + 50%不安铭文 + 最后10条烽火铭文） */
+    function renderDiary() {
+      const all = state.diary;
+      const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+      const cur = Math.min(pageState.diary, totalPages);
+      const start = (cur - 1) * PAGE_SIZE;
+      const pageItems = all.slice(start, start + PAGE_SIZE);
+      const n = pageItems.length;
+
+      const duskIdx = Math.floor(n * 0.5);
+      const fireIdx = n >= 20 ? (n - 10) : Math.max(duskIdx + 1, n - 2);
+
+      let stream = '';
+      pageItems.forEach((it, idx) => {
+        if (idx === duskIdx && n >= 4) {
+          stream += `<div class="omen-divider">日影西斜 · 远方山谷似有黑烟微起</div>`;
+        }
+        if (idx === fireIdx && n >= 6) {
+          stream += `<div class="omen-divider">晚风止息 · 烽火骤然照彻长夜</div>`;
+        }
+        stream += `
+          <article class="manuscript-entry" id="item-${it.id}">
+            <div class="entry-top">
+              <span>${it.date} · ${it.time}</span>
+              <span class="entry-tag">❖ ${esc(it.tag)}</span>
+            </div>
+            <div class="entry-text">${esc(it.content)}</div>
+          </article>`;
+      });
+
+      shell.innerHTML = `
+        <header class="baroque-header">
+          <div>
+            <div class="eyebrow">CHRONICLE <span class="eyebrow-cn">// 岁月长卷</span></div>
+            <h1 class="grand-h1">日暮手札</h1>
+            <p class="grand-desc">前段是白昼风车与微风青草，过半暮色沉暗，行至卷尾则烽火照彻长夜。</p>
+          </div>
+          <button class="royal-btn" onclick="openFeedComposer('diary')">+ 落墨记事</button>
+        </header>
+        <div class="chronicle-layout">
+          <div>
+            <div class="stream-col">${stream}</div>
+            ${buildPaginationBar('diary', all.length)}
+          </div>
+          ${buildDateRail(pageItems)}
+        </div>
+      `;
+      bindDateRail();
+    }
+
+    /* 板块 2：锻体记录 */
+    function renderFitness() {
+      const all = state.fitness;
+      const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+      const cur = Math.min(pageState.fitness, totalPages);
+      const start = (cur - 1) * PAGE_SIZE;
+      const pageItems = all.slice(start, start + PAGE_SIZE);
+
+      const qHtml = state.quests.map(q => `
+        <div class="quest-item ${q.done ? 'done' : ''}" onclick="toggleQuest('${q.id}')">
+          <div class="quest-left">
+            <span class="quest-box"></span>
+            <span><strong style="color:var(--gold-baroque);margin-right:8px;">[${q.type}]</strong>${esc(q.title)}</span>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:0.78rem;opacity:0.65;">${q.done ? 'COMPLETED' : 'ACTIVE'}</span>
+        </div>
+      `).join('');
+
+      const stream = pageItems.map(it => `
+        <article class="manuscript-entry" id="item-${it.id}">
+          <div class="entry-top">
+            <span>${it.date} · ${it.time}</span>
+            <span class="entry-tag">❖ ${esc(it.tag)}</span>
+          </div>
+          <div class="entry-text">${esc(it.content)}</div>
+        </article>`).join('');
+
+      shell.innerHTML = `
+        <header class="baroque-header">
+          <div>
+            <div class="eyebrow">BODY FORGE <span class="eyebrow-cn">// 锻体试炼</span></div>
+            <h1 class="grand-h1">锻体记录</h1>
+            <p class="grand-desc">记录每一次推举、硬拉与突破。肉体凡胎，亦可百炼成钢。</p>
+          </div>
+          <button class="royal-btn" onclick="openFeedComposer('fitness')">+ 记录今日训练</button>
+        </header>
+        <div class="chronicle-layout">
+          <div>
+            <section class="quest-panel">
+              <div class="quest-panel-title">
+                <span>主线与支线任务日志</span>
+                <span style="font-size:0.76rem;font-weight:400;opacity:0.6;">点击勾选任务触发卡菈克助威</span>
+              </div>
+              ${qHtml}
+            </section>
+            <div class="stream-col">${stream}</div>
+            ${buildPaginationBar('fitness', all.length)}
+          </div>
+          ${buildDateRail(pageItems)}
+        </div>
+      `;
+      bindDateRail();
+    }
+
+    window.toggleQuest = function(id) {
+      const q = state.quests.find(x => x.id === id);
+      if (!q) return;
+      q.done = !q.done;
+      saveState();
+      renderFitness();
+      if (q.done) triggerKarlach(true);
+    };
+
+    /* 板块 3 & 4：冒险者工会 / 工业魔导书 */
+    function renderGrid(key, en, cn, desc) {
+      const cards = state[key].map(it => {
+        const statsBar = it.stats
+          ? `<div class="rpg-mini">${Object.entries(it.stats).slice(0, 4).map(([k, v]) => `<span>${k} ${v}</span>`).join('')}</div>`
+          : '';
+        return `
+          <article class="dossier-card" onclick="openReader('${key}', '${it.id}')">
+            <div>
+              <div class="card-kicker">◆ ${esc(it.tag)}</div>
+              <h3 class="card-title">${esc(it.title)}</h3>
+              ${statsBar}
+              <p class="card-excerpt">${esc(it.excerpt)}</p>
+            </div>
+            <div class="card-foot">
+              <span>${it.date}</span>
+              <span>展开卷宗 →</span>
+            </div>
+          </article>`;
+      }).join('');
+
+      shell.innerHTML = `
+        <header class="baroque-header">
+          <div>
+            <div class="eyebrow">${en} <span class="eyebrow-cn">// 典藏专栏</span></div>
+            <h1 class="grand-h1">${cn}</h1>
+            <p class="grand-desc">${desc}</p>
+          </div>
+          <button class="royal-btn" onclick="openArticleComposer('${key}')">+ 录入新卷宗</button>
+        </header>
+        <div class="dossier-grid">${cards}</div>
+      `;
+    }
+
+    /* 板块 5：无限扩展档案馆（已移除“全部”，默认直达「编程学习」） */
+    function renderMisc() {
+      const cats = state.miscCategories;
+      if (!cats.includes(currentMiscSub)) currentMiscSub = cats[0] || '编程学习';
+      const list = state.misc.filter(m => m.subcat === currentMiscSub);
+
+      const bar = cats.map(c => `
+        <button class="subcat-tab ${c === currentMiscSub ? 'active' : ''}" onclick="setMiscSub('${esc(c)}')">${esc(c)}</button>
+      `).join('');
+
+      const cards = list.length ? list.map(it => `
+        <article class="dossier-card" onclick="openReader('misc', '${it.id}')">
+          <div>
+            <div class="card-kicker">◆ ${esc(it.subcat)} · ${esc(it.tag)}</div>
+            <h3 class="card-title">${esc(it.title)}</h3>
+            <p class="card-excerpt">${esc(it.excerpt)}</p>
+          </div>
+          <div class="card-foot">
+            <span>${it.date}</span>
+            <span>阅读全文 →</span>
+          </div>
+        </article>
+      `).join('') : `<div style="grid-column:1/-1;padding:56px;text-align:center;background:var(--ivory-glass);border:1px dashed var(--gold-border);">「${esc(currentMiscSub)}」子专栏目前为空，点击右上角即可写下第一篇。</div>`;
+
+      shell.innerHTML = `
+        <header class="baroque-header">
+          <div>
+            <div class="eyebrow">UNBOUND ARCHIVES <span class="eyebrow-cn">// 随时新建子页面</span></div>
+            <h1 class="grand-h1">无限扩展档案馆</h1>
+            <p class="grand-desc">兴之所至，随时开辟新的独立子专栏。编程、旅行、装修、历史书摘皆可收录。</p>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="royal-btn" onclick="openSubcatModal()">+ 新建子专栏</button>
+            <button class="royal-btn" onclick="openArticleComposer('misc')">+ 撰写新文章</button>
+          </div>
+        </header>
+        <div class="subcat-bar">${bar}</div>
+        <div class="dossier-grid">${cards}</div>
+      `;
+    }
+
+    window.setMiscSub = function(c) { currentMiscSub = c; renderMisc(); };
+
+    /* ==================== 8. 阅读与撰写弹窗逻辑 ==================== */
+    window.openReader = function(sec, id) {
+      const it = state[sec].find(x => x.id === id);
+      if (!it) return;
+      const stats = it.stats ? `
+        <div class="rpg-full-stats">
+          ${Object.entries(it.stats).map(([k, v]) => `<div><small>${k}</small><strong>${v}</strong></div>`).join('')}
+        </div>` : '';
+      document.getElementById('reader-slot').innerHTML = `
+        <div class="card-kicker">◆ ${esc(it.subcat ? it.subcat + ' · ' : '')}${esc(it.tag)} · ${it.date}</div>
+        <h2 style="font-family:var(--font-display);font-weight:900;font-size:1.75rem;margin-top:8px;">${esc(it.title)}</h2>
+        ${stats}
+        <div class="reader-body">${it.body}</div>
+      `;
+      openModal('modal-reader');
+    };
+
+    window.openFeedComposer = function(key) {
+      const title = key === 'diary' ? '日暮手札 · 落墨记事' : '锻体记录 · 记录今日训练';
+      document.getElementById('compose-slot').innerHTML = `
+        <div class="eyebrow">NEW ENTRY</div>
+        <h3 style="font-family:var(--font-display);font-weight:900;font-size:1.45rem;margin-bottom:20px;">${title}</h3>
+        <input id="fc-tag" class="f-input" placeholder="${key === 'diary' ? '标签（例如：晴空微风 / 历史感怀）' : '训练部位（例如：胸 + 三头 / 深蹲）'}">
+        <textarea id="fc-body" class="f-textarea" placeholder="写下你的几十个字随笔或牢骚……"></textarea>
+        <button class="royal-btn" onclick="saveFeed('${key}')">归档至第 1 页顶部</button>
+      `;
+      openModal('modal-compose');
+    };
+
+    window.saveFeed = function(key) {
+      const content = document.getElementById('fc-body').value.trim();
+      const tag = document.getElementById('fc-tag').value.trim() || (key === 'diary' ? '日常随笔' : '力量训练');
+      if (!content) return;
+      const now = new Date();
+      state[key].unshift({
+        id: key[0] + Date.now(),
+        date: now.toISOString().slice(0, 10),
+        time: now.toTimeString().slice(0, 5),
+        tag,
+        content
+      });
+      pageState[key] = 1;
+      saveState();
+      closeModal('modal-compose');
+      renderView();
+      if (key === 'fitness') triggerKarlach(true);
+    };
+
+    window.openArticleComposer = function(pre) {
+      const opts = [
+        { v: 'trpg', l: '冒险者工会' },
+        { v: 'plc', l: '工业魔导书' },
+        ...state.miscCategories.map(c => ({ v: `misc::${c}`, l: `无限扩展档案馆 / ${c}` }))
+      ];
+      document.getElementById('compose-slot').innerHTML = `
+        <div class="eyebrow">NEW CHRONICLE</div>
+        <h3 style="font-family:var(--font-display);font-weight:900;font-size:1.45rem;margin-bottom:20px;">录入专栏卷宗</h3>
+        <select id="ac-sec" class="f-select">${opts.map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join('')}</select>
+        <input id="ac-title" class="f-input" placeholder="文章标题">
+        <input id="ac-tag" class="f-input" placeholder="副标签（如：DND 5E / 西门子 S7-1200 / 旅行）">
+        <textarea id="ac-body" class="f-textarea" placeholder="可直接粘贴在 WPS 写好的文字……"></textarea>
+        <button class="royal-btn" onclick="saveArticle()">收入编年史</button>
+      `;
+      const sel = document.getElementById('ac-sec');
+      if (pre === 'trpg' || pre === 'plc') sel.value = pre;
+      else if (pre === 'misc') sel.value = `misc::${currentMiscSub}`;
+      openModal('modal-compose');
+    };
+
+    window.saveArticle = function() {
+      const sec = document.getElementById('ac-sec').value;
+      const title = document.getElementById('ac-title').value.trim();
+      const tag = document.getElementById('ac-tag').value.trim() || '手记';
+      const body = document.getElementById('ac-body').value.trim();
+      if (!title || !body) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const excerpt = body.slice(0, 90);
+      if (sec.startsWith('misc::')) {
+        const subcat = sec.split('::')[1];
+        state.misc.unshift({ id: 'm' + Date.now(), subcat, title, tag, date: today, excerpt, body: esc(body) });
+        currentTab = 'misc';
+        currentMiscSub = subcat;
+      } else {
+        state[sec].unshift({ id: sec[0] + Date.now(), title, tag, date: today, excerpt, body: esc(body) });
+        currentTab = sec;
+      }
+      saveState();
+      closeModal('modal-compose');
+      syncTabs();
+      renderView();
+    };
+
+    window.openSubcatModal = function() {
+      document.getElementById('compose-slot').innerHTML = `
+        <div class="eyebrow">CREATE SUB-ARCHIVE</div>
+        <h3 style="font-family:var(--font-display);font-weight:900;font-size:1.45rem;margin-bottom:20px;">新建独立子专栏</h3>
+        <input id="sub-name" class="f-input" placeholder="输入子专栏名称（如：历史书摘 / 摄影 / 装修日记）">
+        <button class="royal-btn" onclick="createSubcat()">立即开辟</button>
+      `;
+      openModal('modal-compose');
+    };
+
+    window.createSubcat = function() {
+      const name = document.getElementById('sub-name').value.trim();
+      if (!name) return;
+      if (!state.miscCategories.includes(name)) {
+        state.miscCategories.push(name);
+        saveState();
+      }
+      currentMiscSub = name;
+      closeModal('modal-compose');
+      renderMisc();
+    };
+
+    window.openModal = id => document.getElementById(id).classList.add('open');
+    window.closeModal = id => document.getElementById(id).classList.remove('open');
+    document.querySelectorAll('.modal-mask').forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+    });
+
+    function syncTabs() {
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === currentTab));
+    }
+    document.getElementById('nav-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('.nav-tab');
+      if (!btn) return;
+      currentTab = btn.dataset.tab;
+      syncTabs();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderView();
+    });
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    renderView();
+  </script>
+</body>
+</html>
